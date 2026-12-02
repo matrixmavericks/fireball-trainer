@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>14344S Fireball — Level Up 3D Skills Trainer</title>
+<style>
+:root{--bg:#0f1115;--pan:#171a21;--line:#2a2f3a;--tx:#e8eaef;--mut:#8a93a6;--acc:#ffb020;--red:#e5484d;--blue:#3b82f6;--yel:#f5c518;--ok:#30a46c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{color:var(--mut);font-size:12px}
+.pill{padding:3px 9px;border-radius:999px;background:#222733;font-size:12px;color:var(--mut)}
+.pill.on{background:#16351f;color:#7ee2a1}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+#stage{position:relative;background:#0b0d11;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.kv{display:flex;flex-direction:column;gap:3px;min-width:70px}
+.warn{color:#ff8a8a;font-weight:600}
+button{background:#232836;color:var(--tx);border:1px solid #333a4a;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
+button:hover{background:#2b3142}
+select{background:#232836;color:var(--tx);border:1px solid #333a4a;border-radius:8px;padding:7px 9px;font:inherit}
+button.pri{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:650}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.panel h2{font-size:12px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;font-weight:650}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:5px 10px;font-size:12px}
+.tabs button.act{background:#33405a;border-color:#4a5b80}
+.map{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px}
+.key{font:600 11px ui-monospace,Menlo,monospace;background:#0e1016;border:1px solid #333a4a;border-radius:5px;padding:2px 6px;text-align:center;min-width:44px}
+.lit{background:var(--acc)!important;color:#1a1200!important;border-color:var(--acc)!important}
+.rb{font-size:11px;padding:2px 7px}
+.blk{border-left:3px solid var(--ok);padding:5px 8px;margin:5px 0;background:#141821;border-radius:0 6px 6px 0;font-size:12.5px}
+.blk.dead{border-color:#555;color:#7d8596;text-decoration:none;opacity:.8}
+.blk.cfg{border-color:var(--blue)}
+.blk b{color:var(--tx)}
+.blk.dead b{color:#9aa2b2}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.row label{flex:1}
+.row input[type=range]{flex:1.3}
+.row output{width:52px;text-align:right;font-variant-numeric:tabular-nums;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;border:1px solid #444;padding:6px 12px;border-radius:8px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0009;font-size:48px;font-weight:800;pointer-events:none}
+.hidden{display:none!important}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar{height:6px;background:#222733;border-radius:4px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--acc)}
+#stage3d{position:relative;aspect-ratio:16/9;background:#14171d;border:1px solid var(--line);border-radius:12px 12px 0 0;overflow:hidden}
+#stage3d:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0}
+#view3d{position:absolute;inset:0}#view3d canvas{width:100%!important;height:100%!important;display:block}
+#stage{border-radius:0 0 12px 12px;border-top:none}
+.minimap{position:absolute;right:10px;bottom:10px;width:26%;max-width:340px;height:auto;border:1px solid #fff3;border-radius:8px;background:#0b0d11cc;opacity:.92}
+.sb{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:2px;font:700 15px/1 system-ui;letter-spacing:.5px;pointer-events:none}
+.sb span{background:#0d0f14e6;padding:8px 12px;border:1px solid #ffffff22}
+.sb span:first-child{border-radius:8px 0 0 8px;min-width:96px;text-align:center}
+.sb span:last-child{border-radius:0 8px 8px 0;font-size:12px;display:flex;align-items:center;color:#9aa3b5}
+.sb .sbS{font-size:22px;color:var(--acc);min-width:64px;text-align:center}
+#sbTime.low{color:#ff6b6b}#sbCat.ok{color:#7ee2a1!important}#sbCat.bad{color:#ffb020!important}
+.camBtns{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:46%}
+.camBtns button,.tr button{padding:4px 8px;font-size:12px;background:#0d0f14cc;border-color:#ffffff2a}
+.camBtns button.act{background:var(--acc);color:#1a1200;border-color:var(--acc)}
+.tr{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.load3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;padding:8px 14px;border-radius:8px;color:#ccc}
+@media (max-width:700px){.sb{font-size:12px}.camBtns{bottom:auto;top:46px}.sb .sbS{font-size:16px}.camBtns{max-width:70%}.minimap{width:34%}}
+.overlay{background:#000a}.res{text-align:center;font-size:30px;padding:16px;max-width:90%}.res .pb{font-size:18px;color:#7ee2a1;margin-top:6px}.res .sub{font-size:14px;font-weight:500;color:#ccc;margin-top:8px}
+.cdBig{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 96px/1 system-ui;color:#fff;text-shadow:0 4px 30px #000;pointer-events:none}
+.hint{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);background:#0d0f14d9;border:1px solid #ffffff2a;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}.hint:empty{display:none}.hint.go{background:#16351f;border-color:#30a46c;color:#b9f5cf}
+.steps{max-height:220px;overflow:auto;padding-left:22px;margin:6px 0;font-size:12.5px}.steps li{padding:2px 4px;border-radius:4px}.steps li.cur{background:#ffb020;color:#1a1200;font-weight:700}.steps li.cur::marker{color:#ffb020}
+.alog{font-size:12px;max-height:150px;overflow:auto;background:#0e1016;border:1px solid #333a4a;border-radius:6px;padding:6px}.alog .warn{color:#ff8a8a}
+.aform{display:grid;grid-template-columns:1fr 90px;gap:4px 8px;align-items:center;font-size:12.5px}.aform input{background:#0e1016;color:var(--tx);border:1px solid #333a4a;border-radius:6px;padding:4px 6px;width:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>14344S “Fireball” — Level Up 3D Trainer</h1>
+  <span class="sub">Driver Skills replica · your CAD robot · your bindings</span>
+  <span id="padPill" class="pill">No controller — press any button on it</span>
+  <span style="flex:1"></span>
+  <select id="selMode" title="practice mode">
+    <option value="run">Skills run · 60 s</option>
+    <option value="pickup">Pickup drill · 45 s</option>
+    <option value="rapid">Rapid fire · 30 s</option>
+    <option value="cycle">Full cycles · 60 s</option>
+    <option value="line">Line strat → red · 60 s</option>
+    <option value="auton">Auton (R3) run · 60 s</option>
+    <option value="aim">Aim challenge · 10 shots</option>
+    <option value="free">Free practice</option>
+  </select>
+  <button id="btnRun" class="pri">Start ▶</button>
+  <button id="btnDemo">Watch demo</button>
+</header>
+<main>
+<section>
+  <div id="stage3d">
+    <div id="view3d"></div>
+    <div class="sb"><span id="sbTime">PRACTICE</span><span class="sbS" id="sbScore">0</span><span id="sbCat">COCKED</span></div>
+    <div id="camBtns" class="camBtns"></div>
+    <div class="tr"><button id="btnSnd" title="sound">🔊</button><button id="btnMap" title="minimap (M)">🗺</button><button id="btnFull" title="fullscreen">⛶</button></div>
+    <canvas id="cv" class="minimap" width="600" height="456"></canvas>
+    <div id="load3d" class="load3d">Loading official field + robot CAD…</div>
+    <div id="toast" class="toast"></div>
+    <div id="ov" class="overlay hidden"></div>
+    <div id="cdBig" class="cdBig hidden">3</div>
+    <div id="hint" class="hint"></div>
+  </div>
+  <div id="stage">
+    <div class="hud">
+      <div class="kv"><span class="lbl">Time</span><span class="big" id="hTime">—</span></div>
+      <div class="kv"><span class="lbl">Score</span><span class="big" id="hScore">0</span></div>
+      <div class="kv" style="min-width:120px"><span class="lbl">Catapult</span><span id="hCat">cocked</span><div class="bar"><i id="hCatBar" style="width:100%"></i></div></div>
+      <div class="kv"><span class="lbl">Arm (port 12)</span><span id="hArm">0°</span></div>
+      <div class="kv"><span class="lbl">Claw (port 9)</span><span id="hClaw">0°</span></div>
+      <div class="kv"><span class="lbl">Loads left</span><span id="hLoads">R4 B4 Y1</span></div>
+      <div class="kv" style="flex:1"><span class="lbl">Status</span><span id="hStat">Free practice</span></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:12px">
+    <h2>Score breakdown</h2>
+    <div id="brk" class="note">—</div>
+  </div>
+</section>
+<aside>
+  <div class="tabs">
+    <button data-t="ctl" class="act">Controls</button>
+    <button data-t="prog">Your program</button>
+    <button data-t="tune">Tuning</button>
+    <button data-t="auto">Auton</button>
+    <button data-t="drills">Drills</button>
+    <button data-t="stats">Stats</button>
+  </div>
+
+  <div class="panel tab" id="t-ctl">
+    <h2>Brain bindings → Xbox / keyboard</h2>
+    <div class="map" id="mapGrid"></div>
+    <p class="note">Tap <b>rebind</b>, then press any controller button. Sticks: left stick Y = forward (Axis A), right stick X = turn (Axis C), same as your split drive. Keyboard: W/S forward, A/D turn.</p>
+    <p class="note">Controller not showing up? Press a button on it while this page is focused. If it still doesn't appear, open the page in its own browser tab, because some embedded frames block gamepads.</p>
+    <button id="btnResetMap" class="rb">Reset bindings</button>
+    <p class="note">Cameras: V key or right-stick click cycles Driver → Chase → Onboard → Broadcast → Top → Free. M toggles the minimap. ⛶ for fullscreen.<br>Field: the official VEX Level Up field CAD (228-9258, Apr 2026) — pyramids, L4 goals, rods, posts, perimeter and bag start spots are VEX’s own geometry. Colours are mine (the STEP has none). Robot: your 14344S CAD from real VEX IQ part meshes, with the flip-claw.</p>
+  </div>
+
+  <div class="panel tab hidden" id="t-prog">
+    <h2>fireball.iqblocks — what the Brain runs</h2>
+    <div class="blk cfg"><b>Controller config (Devices)</b> — runs whenever the program is running<br>
+      Drive: split · ports 7 + 1 · 200 mm wheel · 173 mm track<br>
+      L-Up / L-Down → catapult shoot / reload (5 + 11)<br>
+      R-Up / R-Down → arm down / up (12)<br>
+      E-Up / E-Down → claw open / close (9)<br>
+      F, L3/R3 → unassigned</div>
+    <div class="blk"><b>When started</b>: catapult vel 100%, torque 100% · claw vel 100%, torque 100% · arm torque 100% (×2) · arm spin to −50° (waits)
+      <div class="note warn" style="margin:4px 0 0">Arm velocity is never set, so it runs at the 50% default through the controller. Tick “arm velocity 100%” under Tuning to feel the difference.</div></div>
+    <div class="blk"><b>When F-Up pressed</b>: catapult rev 1000° (waits). This is your one-button shot.</div>
+    <div class="blk" style="border-color:#ffb020"><b>NEW — When F-Down pressed (auto-reload)</b>: arm velocity 100% → claw to 90° (open) → claw to 0° (grab, don’t wait) → wait 0.35 s → arm to −360° (up at the cup) → claw to 90° (drop in) → wait 0.2 s → claw to 0° (don’t wait) → arm to −50° (back to start). In the sim it’s on A / G.</div>
+    <div class="blk dead"><b>Loose stack</b> (no hat, never runs): turn right 60° → drive 190 mm → turn left 15° → catapult rev 15° → catapult fwd 300°
+      <div style="margin-top:6px"><button id="btnLoose" class="rb">Run this as auto from the current spot</button></div></div>
+    <div class="blk dead"><b>Empty hats</b>: second “When F-Up pressed”, “When E-Up pressed” (do nothing)</div>
+    <div class="blk dead"><b>Loose</b>: arm rev 310° → claw fwd 100°</div>
+    <div class="blk dead"><b>Loose</b>: wait 1 → claw to 90° → arm fwd 300°</div>
+    <div class="blk dead"><b>Loose</b>: claw to 0° → wait 0.1 · plus 3 loose waits</div>
+    <p class="note">The grey stacks are not attached to an event hat, so they never run. Deleting them changes nothing about how the robot behaves.</p>
+  </div>
+
+  <div class="panel tab hidden" id="t-tune">
+    <h2>Match these to your real robot</h2>
+    <div class="row"><label>Difficulty</label><select id="selDiff"><option value="real">Real (tight claw, drops, bounce-outs)</option><option value="easy">Easy (wide claw, guide on)</option></select></div>
+    <div class="row"><label>Catapult launch speed</label><input id="sLv" type="range" min="2" max="5" step="0.05" value="3.4"><output id="oLv"></output></div>
+    <div class="note" id="oLvR" style="text-align:right;margin-top:-4px"></div>
+    <div class="row"><label>Launch speed spread ±%</label><input id="sVsp" type="range" min="0" max="12" step="0.5" value="4"><output id="oVsp"></output></div>
+    <div class="row"><label>Aim spread ± (deg)</label><input id="sAng" type="range" min="0" max="10" step="0.5" value="2.5"><output id="oAng"></output></div>
+    <div class="row"><label>Catapult rev° to release</label><input id="sRel" type="range" min="10" max="600" step="5" value="60"><output id="oRel"></output></div>
+    <div class="row"><label>Rev° for full re-cock</label><input id="sCyc" type="range" min="300" max="1500" step="10" value="940"><output id="oCyc"></output></div>
+    <div class="row"><label>Fwd° to reload</label><input id="sRld" type="range" min="60" max="900" step="10" value="300"><output id="oRld"></output></div>
+    <div class="row"><label>Arm ° at the cup</label><input id="sCup" type="range" min="100" max="400" step="5" value="240"><output id="oCup"></output></div>
+    <div class="row"><label>Drive top speed (mm/s)</label><input id="sV" type="range" min="200" max="600" step="10" value="400"><output id="oV"></output></div>
+    <label class="chk"><input type="checkbox" id="cAlign"> Rod aligner (angled rear bumper + corner skid) — applies on restart</label>
+    <label class="chk"><input type="checkbox" id="cInv"> Reverse drive (stick forward drives the catapult end first)</label>
+    <label class="chk"><input type="checkbox" id="cArm100"> Arm velocity 100% (the fix)</label>
+    <label class="chk"><input type="checkbox" id="cAim"> Landing guide (assist — leave off for real practice)</label>
+    <label class="chk"><input type="checkbox" id="cAuto"> Auto-loader (loads the next bag when the zone is empty)</label>
+    <label class="chk"><input type="checkbox" id="cPre"> Yellow preload in the cup at start</label>
+    <p class="note">Physics: every bag is a real 4×3 in, 40 g body. Shots fly on a ballistic arc and can bounce off rods, slide off tiers, hit the backstop or leave the field. The robot is a 1.45 kg body with omni-wheel traction, so it slides sideways when hit and stalls against walls. [Guessing] The catapult and arm angles come from your blocks. Calibrate them against the real robot.</p>
+  </div>
+
+  <div class="panel tab hidden" id="t-auto">
+    <h2>Auton lab — <span id="autoWhich">L3 — one cycle</span></h2>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><button id="btnAutoPlace" class="rb">Put on aligner</button><button id="btnAutoL3" class="rb pri">Run L3</button><button id="btnAutoR3" class="rb">Run R3 (60 s)</button><button id="btnAutoStop" class="rb">Stop</button></div>
+    <div class="row"><label>Sim speed</label><input id="sTime" type="range" min="0.1" max="1" step="0.05" value="0.5"><output id="oTime"></output></div>
+    <div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="cStep"> Pause before each step</label><button id="btnAutoNext" class="rb" disabled>Next step ▶</button></div>
+    <div class="note" id="autoState">idle</div>
+    <ol id="autoSteps" class="steps"></ol>
+    <div id="autoLog" class="alog"></div>
+    <h2 style="margin-top:10px">Numbers (shared by the sim and the real program)</h2>
+    <div class="row"><label>Motor “fwd” drives the</label><select id="autoFwd"><option value="cat">catapult end first</option><option value="claw">claw end first</option></select></div>
+    <div id="autoForm" class="aform"></div>
+    <button id="btnExport" class="rb pri" style="margin-top:8px">Download VEXcode program (.iqblocks)</button>
+    <p class="note">L3 and R3 are the joystick clicks. Touching a stick aborts in the sim. On the real robot, stop the program from the Brain.</p>
+  </div>
+  <div class="panel tab hidden" id="t-drills">
+    <h2>Practice drills</h2>
+    <div class="blk"><b>Pickup drill · 45 s</b> — one bag spawns at a random spot. Drive, claw it, lift it into the cup. It vanishes and the next one spawns. Trains claw lining-up and arm-to-cup handoff. <button class="rb" data-drill="pickup">Start</button></div>
+    <div class="blk"><b>Rapid fire · 30 s</b> — you start at the blue firing spot and the cup refills itself whenever it’s empty and cocked. Trains reload rhythm and staying lined up. <button class="rb" data-drill="rapid">Start</button></div>
+    <div class="blk"><b>Full cycles · 60 s</b> — real Skills field, endless loads in the red Load Zone. Load → claw → cup → drive → shoot. Every cycle is timed. <button class="rb" data-drill="cycle">Start</button></div>
+    <div class="blk" style="border-color:#ffb020"><b>Line strat → red · 60 s</b> — you start on the aligner: angled bumper on the yellow rod, back corner on the wall. Drive straight forward to the red Load Zone, F-Down auto-reload, drive straight back until you hit the rod, F-Up. The loader feeds reds, then the yellow, then blues. <button class="rb" data-drill="line">Start</button></div>
+    <div class="blk"><b>Aim challenge · 10 shots</b> — you’re dropped at a random spot and angle with a red or blue bag in the cup. Line up on the matching pyramid and fire. Trains reading the field from anywhere. <button class="rb" data-drill="aim">Start</button></div>
+    <h2 style="margin-top:12px">Personal bests</h2>
+    <div id="bests" class="note"></div>
+    <div id="drillNow" class="note"></div>
+  </div>
+  <div class="panel tab hidden" id="t-stats">
+    <h2>This session</h2>
+    <div id="stNow" class="note"></div>
+    <h2 style="margin-top:12px">Run history</h2>
+    <table><thead><tr><th>#</th><th>Score</th><th>Shots</th><th>Made</th><th>When</th></tr></thead><tbody id="hist"></tbody></table>
+    <div style="margin-top:8px"><button id="btnClr" class="rb">Clear history</button></div>
+  </div>
+</aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
