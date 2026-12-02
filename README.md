@@ -4,4 +4,6 @@ VEX IQ Level Up skills trainer: official field, physics, drills, line strat and 
 
 Play: https://matrixmavericks.github.io/fireball-trainer/
 
+Leaderboard: timed drills on Real difficulty with stock tuning post automatically (🏆 tab).
+
 Xbox/PS controller over USB or Bluetooth works in Chrome or Edge. Press any button once the page loads.

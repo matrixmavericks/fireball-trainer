@@ -71,6 +71,7 @@ th{color:var(--mut);font-weight:600}
 .tr{position:absolute;right:10px;top:10px;display:flex;gap:4px}
 .load3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;padding:8px 14px;border-radius:8px;color:#ccc}
 @media (max-width:700px){.sb{font-size:12px}.camBtns{bottom:auto;top:46px}.sb .sbS{font-size:16px}.camBtns{max-width:70%}.minimap{width:34%}}
+.lbt td{vertical-align:top}.lbt tr.me td{background:#ffb02022;color:#ffd27a}.lbd{font-size:11px;color:#8b93a1;font-weight:400}.okc{color:#7ee2a1}.warnc{color:#ffb020}.lbmsg{pointer-events:auto}#lbName,.lbmsg input{font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid #444;background:#111;color:#eee}
 .overlay{background:#000a}.res{text-align:center;font-size:30px;padding:16px;max-width:90%}.res .pb{font-size:18px;color:#7ee2a1;margin-top:6px}.res .sub{font-size:14px;font-weight:500;color:#ccc;margin-top:8px}
 .cdBig{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 96px/1 system-ui;color:#fff;text-shadow:0 4px 30px #000;pointer-events:none}
 .hint{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);background:#0d0f14d9;border:1px solid #ffffff2a;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}.hint:empty{display:none}.hint.go{background:#16351f;border-color:#30a46c;color:#b9f5cf}
@@ -136,6 +137,7 @@ th{color:var(--mut);font-weight:600}
     <button data-t="auto">Auton</button>
     <button data-t="drills">Drills</button>
     <button data-t="stats">Stats</button>
+    <button data-t="lb">🏆 Leaderboard</button>
   </div>
 
   <div class="panel tab" id="t-ctl">
@@ -192,7 +194,7 @@ th{color:var(--mut);font-weight:600}
   <div class="panel tab hidden" id="t-auto">
     <h2>Auton lab — <span id="autoWhich">L3 — one cycle</span></h2>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button id="btnAutoPlace" class="rb">Put on aligner</button><button id="btnAutoL3" class="rb pri">Run L3</button><button id="btnAutoR3" class="rb">Run R3 (60 s)</button><button id="btnAutoStop" class="rb">Stop</button></div>
-    <div class="row"><label>Sim speed</label><input id="sTime" type="range" min="0.1" max="1" step="0.05" value="0.5"><output id="oTime"></output></div>
+    <div class="row"><label>Sim speed (auton only)</label><input id="sTime" type="range" min="0.1" max="1" step="0.05" value="0.5"><output id="oTime"></output></div>
     <div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="cStep"> Pause before each step</label><button id="btnAutoNext" class="rb" disabled>Next step ▶</button></div>
     <div class="note" id="autoState">idle</div>
     <ol id="autoSteps" class="steps"></ol>
@@ -214,6 +216,15 @@ th{color:var(--mut);font-weight:600}
     <div id="bests" class="note"></div>
     <div id="drillNow" class="note"></div>
   </div>
+  <div class="panel tab hidden" id="t-lb">
+    <h2>Leaderboard <span id="lbWhen" class="note" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <div class="row"><label>Board</label><select id="lbMode"></select><button id="lbRefresh" class="rb">↻</button></div>
+    <div class="row"><label>Your name</label><input id="lbName" maxlength="16" placeholder="shown on the board" style="flex:1;min-width:0"></div>
+    <div id="lbStatus" class="note"></div>
+    <div style="margin:6px 0"><button id="lbDefaults" class="rb">Use ranked settings</button></div>
+    <table class="lbt"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>When</th></tr></thead><tbody id="lbList"></tbody></table>
+    <p class="note">Best score per name. Ranked = Real difficulty, landing guide off, stock tuning, full speed. Free practice and auton runs don’t count.</p>
+  </div>
   <div class="panel tab hidden" id="t-stats">
     <h2>This session</h2>
     <div id="stNow" class="note"></div>
@@ -226,6 +237,7 @@ th{color:var(--mut);font-weight:600}
 
 <script>(function(){var ok=false;try{var c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){}
 if(!ok){var m=document.getElementById('load3d');if(m){m.style.maxWidth='80%';m.style.textAlign='center';m.innerHTML='<b>3D is turned off in this browser (no WebGL).</b><br>Open this page in Chrome or Edge on a laptop/PC, and turn on <i>Settings → System → Use graphics acceleration</i>, then reload.';}}})();</script>
+<script src="lb_config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
